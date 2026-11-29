@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_tab" name="shell-type">
+<title>ZERO WASTE BIZ - 통합 인터랙티브 앱</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0b6e31",
+            "primary-container": "#005322",
+            "primary-fixed": "#9df7aa",
+            "primary-fixed-dim": "#81da90",
+            "on-primary": "#ffffff",
+            "secondary-container": "#eaf8ef",
+            "on-secondary-container": "#003915",
+            surface: "#f8f9fa",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f1f3f5",
+            "surface-container": "#e9ecef",
+            "surface-container-high": "#dee2e6",
+            "surface-container-highest": "#ced4da",
+            "on-surface": "#1a1f1d",
+            "on-surface-variant": "#495057",
+            secondary: "#6c757d",
+            outline: "#adb5bd",
+            tertiary: "#d9383a",
+            error: "#ba1a1a"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "Pretendard", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #f8f9fa;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem); }
+      .pt-safe { padding-top: max(env(safe-area-inset-top, 0px), 0.75rem); }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col items-center justify-start">
+<!-- Toast Notification -->
+<div class="fixed top-4 z-[100] transition-all duration-300 pointer-events-none px-4 max-w-[430px] w-full -translate-y-24 opacity-0" id="global-toast">
+<div class="bg-gray-900/95 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between text-xs font-medium border border-white/10 backdrop-blur-md">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed shrink-0" id="toast-icon">check_circle</span>
+<span class="truncate font-semibold text-[13px]" id="toast-message">🤝 성주철강물류(주)와(과) 즉시 계약 및 전자 거래명세서가 체결되었습니다!</span>
+</div>
+<span class="text-primary-fixed-dim text-[11px] shrink-0 font-bold ml-2">ZERO WASTE BIZ</span>
+</div>
+</div>
+<!-- OCR Modal -->
+<div class="fixed inset-0 z-[95] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" id="ocr-modal">
+<div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-gray-100 pb-3">
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">document_scanner</span>
+<span class="text-[17px]">사업자등록증 자동 인식</span>
+</div>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100" id="btn-close-ocr-modal">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex items-center gap-2 p-3 rounded-lg bg-secondary-container text-primary text-xs font-semibold">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>국세청 실시간 기업 진위 확인 완료 (정상가동)</span>
+</div>
+<div class="flex flex-col gap-2 bg-gray-50 p-3.5 rounded-xl text-xs">
+<div class="flex justify-between py-1 border-b border-gray-200/60">
+<span class="text-gray-500 font-medium">상호(법인명)</span>
+<span class="font-bold text-gray-900">창원정밀기계(주)</span>
+</div>
+<div class="flex justify-between py-1 border-b border-gray-200/60">
+<span class="text-gray-500 font-medium">사업자등록번호</span>
+<span class="font-bold text-gray-900">609-81-77890</span>
+</div>
+<div class="flex justify-between py-1 border-b border-gray-200/60">
+<span class="text-gray-500 font-medium">대표자명</span>
+<span class="font-bold text-gray-900">김창원</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-gray-500 font-medium">사업장 소재지</span>
+<span class="font-medium text-gray-900 truncate max-w-[180px]">경남 창원시 성산구 창원대로 540</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-98" id="btn-ocr-confirm-complete">
+<span>가입 완료 및 메인 홈으로 시작하기</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<button class="w-full py-2 text-center text-xs text-gray-500 hover:text-gray-800" id="btn-ocr-retake">
+          다시 촬영하기
+        </button>
+</div>
+</div>
+</div>
+<!-- ESG Cert Modal -->
+<div class="fixed inset-0 z-[95] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" id="esg-modal">
+<div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl flex flex-col gap-4 border border-primary/20">
+<div class="flex items-center justify-between border-b border-gray-100 pb-3">
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="text-[17px]">ESG 자원순환 감축 인증서</span>
+</div>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100" id="btn-close-esg-modal">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="bg-gray-50 rounded-xl p-4 flex flex-col gap-2 text-center items-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">verified</span>
+</div>
+<h3 class="text-base text-gray-900 font-bold">창원스마트그린산단 인증</h3>
+<p class="text-xs text-gray-600 leading-relaxed">본 사업장은 목재 파렛트 40장을 파쇄·재자원화하여 온실가스 감축 및 탄소중립에 적극 기여하였음을 인증합니다.</p>
+</div>
+<div class="grid grid-cols-2 gap-2 text-center">
+<div class="p-3 bg-secondary-container rounded-xl">
+<div class="text-[11px] text-gray-600 font-semibold">탄소 감축량</div>
+<div class="text-lg text-primary font-bold mt-0.5">-1.52 tCO₂</div>
+</div>
+<div class="p-3 bg-secondary-container rounded-xl">
+<div class="text-[11px] text-gray-600 font-semibold">소나무 식재 효과</div>
+<div class="text-lg text-gray-900 font-bold mt-0.5">18그루</div>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-sm active:scale-98" id="btn-esg-cert-download">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>ESG 감축 인증서 PDF 내려받기</span>
+</button>
+</div>
+</div>
+<!-- MAIN CONTAINER -->
+<div class="w-full max-w-[430px] min-h-screen flex flex-col relative overflow-x-hidden bg-surface">
+<!-- ==========================================
+         VIEW 1: AUTH CONTAINER (LOGIN & SIGNUP)
+         ========================================== -->
+<div class="w-full flex flex-col min-h-screen hidden" id="auth-container">
+<!-- 1-A: Login View -->
+<div class="w-full min-h-screen flex flex-col pt-safe pb-safe px-5 justify-center opacity-100" id="view-login">
+<div class="flex flex-col w-full py-6">
+<!-- Logo & Brand Header -->
+<div class="flex flex-col items-center text-center mb-7">
+<div class="w-14 h-14 rounded-2xl bg-secondary-container flex items-center justify-center mb-3 shadow-sm relative">
+<span class="material-symbols-outlined text-primary text-[32px]" style="font-variation-settings: 'FILL' 1;">recycling</span>
+<div class="absolute -right-1 -bottom-1 w-5 h-5 rounded-full bg-primary-fixed opacity-80"></div>
+</div>
+<h1 class="text-2xl font-extrabold text-primary tracking-tight">ZERO WASTE BIZ</h1>
+<p class="text-xs text-gray-500 mt-1">창원국가산단 폐목재 순환 매칭 플랫폼</p>
+</div>
+<!-- Naver Style Login Box -->
+<div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-3">
+<input class="w-full h-13 px-4 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:bg-white focus:border-primary focus:outline-none transition-all" id="biz-id" placeholder="사업자등록번호 또는 아이디" type="text" value="609-81-12345">
+<div class="relative flex items-center">
+<input class="w-full h-13 pl-4 pr-11 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:bg-white focus:border-primary focus:outline-none transition-all" id="biz-pw" placeholder="비밀번호" type="password" value="password1234">
+<button class="absolute right-3 text-gray-400 hover:text-gray-600 p-1" id="toggle-pw-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="pw-icon">visibility_off</span>
+</button>
+</div>
+<div class="flex items-center justify-between text-xs py-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" id="keep-login" type="checkbox">
+<span class="text-gray-600 font-medium">로그인 상태 유지</span>
+</label>
+<span class="text-primary font-semibold flex items-center gap-1 cursor-pointer hover:underline">
+<span class="material-symbols-outlined text-[15px]">security</span>
+                보안접속 ON
+              </span>
+</div>
+<!-- Submit Login Button -->
+<button class="w-full h-13 rounded-xl bg-primary hover:bg-primary-container active:scale-98 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all mt-1" id="btn-login-submit" type="button">
+<span>로그인</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<!-- Divider -->
+<div class="flex items-center my-4 px-2">
+<div class="flex-grow h-[1px] bg-gray-200"></div>
+<span class="px-3 text-[11px] text-gray-400 font-semibold tracking-wider uppercase">더욱 간편한 로그인</span>
+<div class="flex-grow h-[1px] bg-gray-200"></div>
+</div>
+<!-- Quick Logins -->
+<div class="flex flex-col gap-2.5">
+<button class="w-full py-3.5 px-4 rounded-xl bg-secondary-container text-primary flex items-center justify-between hover:opacity-90 active:scale-98 transition-all shadow-sm" id="btn-demo-login" type="button">
+<div class="flex items-center gap-2.5 text-left">
+<span class="text-lg">⚡</span>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-primary">시연용 원클릭 기업 로그인</span>
+<span class="text-[11px] text-gray-600">한국테크(주) 산단 배출기업 계정</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+</button>
+<button class="w-full py-3 px-4 rounded-xl bg-[#FEE500] text-[#191919] flex items-center justify-center gap-2 font-bold text-xs hover:opacity-95 active:scale-98 transition-all shadow-sm" id="btn-kakao-login" type="button">
+<span class="w-5 h-5 rounded-full bg-[#191919] text-[#FEE500] flex items-center justify-center text-[10px] font-bold">k</span>
+<span>카카오 비즈로 로그인</span>
+</button>
+<button class="w-full py-3 px-4 rounded-xl bg-white border border-gray-200 text-gray-800 flex items-center justify-center gap-2 font-bold text-xs hover:bg-gray-50 active:scale-98 transition-all shadow-sm" id="btn-pass-login" type="button">
+<span class="material-symbols-outlined text-[18px] text-[#0070F3]">verified_user</span>
+<span>PASS 기업인증으로 로그인</span>
+</button>
+</div>
+<!-- Links -->
+<div class="flex items-center justify-center gap-3 my-5 text-xs text-gray-500">
+<button class="hover:text-gray-800" id="btn-find-id" type="button">사업자번호 찾기</button>
+<span class="text-gray-300">|</span>
+<button class="hover:text-gray-800" id="btn-find-pw" type="button">비밀번호 찾기</button>
+<span class="text-gray-300">|</span>
+<button class="text-primary font-bold hover:underline flex items-center gap-0.5" id="nav-to-signup-btn" type="button">
+<span>회원가입</span>
+<span class="material-symbols-outlined text-[15px]">chevron_right</span>
+</button>
+</div>
+<!-- Footer Support -->
+<div class="mt-2 p-3.5 bg-gray-100/70 rounded-xl flex flex-col items-center text-center gap-1 text-xs text-gray-500">
+<div class="flex items-center gap-1.5 font-bold text-gray-700">
+<span class="material-symbols-outlined text-[16px]">support_agent</span>
+<span>창원국가산단 전담 헬프데스크</span>
+</div>
+<p><strong class="text-primary font-bold">1588-0000</strong> | 평일 08:30 ~ 18:00</p>
+</div>
+</div>
+</div>
+<!-- 1-B: Signup View -->
+<div class="hidden opacity-0 w-full min-h-screen flex flex-col pt-safe pb-safe px-5 transition-opacity duration-300" id="view-signup">
+<header class="py-2.5 flex items-center justify-between border-b border-gray-200/80 mb-3">
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-800 text-xs font-semibold hover:bg-gray-50 shadow-sm" id="signup-back-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>로그인으로 돌아가기</span>
+</button>
+<span class="text-[11px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">B2B 전용 인증</span>
+</header>
+<main class="flex-1 flex flex-col gap-4 py-2">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-primary text-[11px] font-bold">
+<span class="material-symbols-outlined text-[14px]">eco</span>
+                창원산단 스마트 자원순환 B2B
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-gray-900 text-[11px] font-semibold">
+                10초 원터치 인증
+              </span>
+</div>
+<h2 class="text-xl font-bold text-gray-900 leading-tight">
+              공장 폐목재 자원순환<br>맞춤형 기업 회원가입
+            </h2>
+<p class="text-xs text-gray-500">배출 기업과 수거·재활용 전문기업을 실시간 매칭합니다.</p>
+</div>
+<!-- Enterprise Type 2-Way Selection -->
+<div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-gray-900">1. 기업 유형을 선택하세요</span>
+<span class="text-[11px] font-bold text-primary" id="selected-type-badge">배출기업 선택됨</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5" id="biz-type-group">
+<button class="p-3.5 rounded-xl border-2 border-primary bg-primary/5 flex flex-col text-left transition-all relative" id="btn-type-generator" type="button">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary mb-2">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+</div>
+<span class="text-xs font-bold text-primary">공급기업 (배출)</span>
+<span class="text-[11px] text-gray-500 mt-1 leading-tight">폐목재 배출·수거요청·야적장 비우기</span>
+<div class="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center text-white text-[10px]" id="badge-generator-check">
+<span class="material-symbols-outlined text-[12px] font-bold">check</span>
+</div>
+</button>
+<button class="p-3.5 rounded-xl border-2 border-transparent bg-gray-50 flex flex-col text-left transition-all relative" id="btn-type-recycler" type="button">
+<div class="w-8 h-8 rounded-lg bg-gray-200 flex items-center justify-center text-gray-600 mb-2">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+</div>
+<span class="text-xs font-bold text-gray-800">수요기업 (수거)</span>
+<span class="text-[11px] text-gray-500 mt-1 leading-tight">폐목재 매입·파렛트 수리·우드칩 가공</span>
+<div class="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center text-white text-[10px] hidden" id="badge-recycler-check">
+<span class="material-symbols-outlined text-[12px] font-bold">check</span>
+</div>
+</button>
+</div>
+<div class="p-2.5 rounded-lg bg-gray-50 text-xs text-gray-600 flex items-start gap-2" id="type-guide-box">
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">info</span>
+<span class="text-[11px] leading-snug"><strong class="text-primary">[공급기업 혜택]</strong> 5톤 집하 트럭 15분 내 무상 방문, 올바로 전자인계서 자동 발송</span>
+</div>
+</div>
+<!-- Camera OCR Card -->
+<div class="bg-white p-4 rounded-2xl shadow-sm border border-primary/20 flex flex-col gap-2.5">
+<div class="flex items-center gap-1.5 text-primary font-bold text-xs">
+<span class="material-symbols-outlined text-[18px]">quickreply</span>
+<span>가장 빠른 1분 가입</span>
+</div>
+<h3 class="text-sm font-bold text-gray-900">사업자등록증 촬영 한 장으로 간편 가입</h3>
+<p class="text-xs text-gray-500">카메라로 사업자등록증을 촬영하면 상호, 등록번호, 주소가 1초 만에 자동 완성됩니다.</p>
+<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-2 shadow hover:opacity-95 active:scale-98 transition-all" id="btn-camera-ocr" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+<span>사업자등록증 촬영하고 간편 가입</span>
+</button>
+</div>
+<!-- Direct Input Accordion -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<button class="w-full p-4 flex items-center justify-between text-left text-xs font-bold text-gray-800 hover:bg-gray-50" id="btn-toggle-manual-form" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-gray-400 text-[18px]">edit_note</span>
+<span>직접 사업자 정보 입력하여 가입하기</span>
+</div>
+<span class="material-symbols-outlined text-gray-400 text-[18px] transition-transform" id="manual-chevron">expand_more</span>
+</button>
+<div class="hidden flex-col gap-3 p-4 pt-1 border-t border-gray-100 bg-gray-50/50" id="manual-form-wrapper">
+<div>
+<label class="text-[11px] text-gray-600 block mb-1">상호(법인명) *</label>
+<input class="w-full h-10 px-3 rounded-lg bg-white border border-gray-200 text-xs focus:border-primary focus:outline-none" id="manual-corp-name" type="text" value="(주)한국테크 창원공장">
+</div>
+<div>
+<label class="text-[11px] text-gray-600 block mb-1">사업자등록번호 *</label>
+<input class="w-full h-10 px-3 rounded-lg bg-white border border-gray-200 text-xs focus:border-primary focus:outline-none" id="manual-biz-no" type="text" value="609-81-12345">
+</div>
+<button class="w-full py-3 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm active:scale-98" id="btn-manual-submit" type="button">
+<span>가입 완료하고 홈으로 이동</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+</div>
+<!-- ==========================================
+         VIEW 2: MAIN APP SHELL (POST-LOGIN)
+         ========================================== -->
+<div class="flex-col w-full min-h-screen bg-surface transition-opacity duration-300 opacity-100" id="app-container">
+<!-- Sticky Top Header -->
+<header class="sticky top-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.03)] pt-safe">
+<div class="h-14 w-full px-4 flex items-center justify-between">
+<div class="flex flex-col cursor-pointer" id="brand-header-logo">
+<span class="text-base font-extrabold text-primary tracking-tight leading-none">ZERO WASTE BIZ</span>
+<span class="text-[10px] text-gray-500 font-semibold mt-0.5">창원산단 자원순환</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs flex items-center gap-1 transition-colors" id="btn-logout" title="로그아웃" type="button">
+<span class="material-symbols-outlined text-[15px]">logout</span>
+<span>로그아웃</span>
+</button>
+<button class="relative w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900" id="btn-header-alarm" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+</button>
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white cursor-pointer ml-0.5" id="btn-header-profile">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- APP CONTENT BODY (4 TABS) -->
+<main class="flex-1 w-full pb-24">
+<!-- ---------------------------------------
+             TAB 1: HOME SCREEN (우리 공장 현황)
+             --------------------------------------- -->
+<section class="w-full flex-col px-4 pt-3.5 gap-3.5 hidden" id="tab-content-home">
+<!-- Real-time Live Banner -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+<div>
+<span class="text-xs font-bold text-primary">창원산단 스마트 순환 매칭</span>
+<p class="text-xs text-gray-700 font-medium mt-0.5">오늘도 야적장을 깔끔하게 비워보세요! ✨</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+<span class="text-[10px] text-primary font-bold">LIVE</span>
+</div>
+</div>
+<!-- Yard Capacity Card -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-gray-900" id="home-factory-name">우리 공장 야적장 현황</span>
+<span class="text-[11px] text-gray-500">창원 성산구 웅남동 제1공장</span>
+</div>
+</div>
+<span class="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">90% 적재</span>
+</div>
+<!-- Gauge Progress -->
+<div class="bg-gray-50 rounded-xl p-3 flex flex-col gap-2">
+<div class="flex items-baseline justify-between">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-black text-primary">36</span>
+<span class="text-xs text-gray-500 font-medium">/ 40장 적재</span>
+</div>
+<span class="text-[10px] text-primary font-bold bg-primary-fixed px-2 py-0.5 rounded-full">
+                  4장만 더 모이면 출발 가능!
+                </span>
+</div>
+<div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 90%;"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-gray-500 pt-0.5">
+<span>현재 36장 (규격 파렛트)</span>
+<span class="font-semibold text-gray-700">목표 40장 (5톤 화물 트럭 1대)</span>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-secondary-container rounded-xl p-2.5 text-primary text-xs">
+<span class="material-symbols-outlined text-[18px] shrink-0">local_shipping</span>
+<p class="leading-tight text-[11px]">
+<strong class="font-bold">성산구 일대 집하 트럭</strong>이 대기 중입니다. 등록 시 <strong>15분 내 무상 방문</strong>!
+              </p>
+</div>
+</div>
+<!-- PRIMARY ACTION BUTTON: Home -> Register Screen -->
+<button class="w-full h-14 bg-primary hover:bg-primary-container active:scale-98 text-white rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm font-bold transition-all" id="home-to-register-btn" type="button">
+<span class="material-symbols-outlined text-[22px]">add_circle</span>
+<span>폐목재 10초 만에 등록하기</span>
+<span class="material-symbols-outlined text-[16px] opacity-80">arrow_forward_ios</span>
+</button>
+<!-- Factory Performance Card -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="text-sm font-bold text-gray-900">이번 달 우리 공장 성과</span>
+</div>
+<span class="text-[10px] text-primary font-bold bg-primary-fixed px-2 py-0.5 rounded">A+ 우수 공장</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="bg-gray-50 rounded-xl p-3 flex flex-col">
+<span class="text-[11px] text-gray-500 font-medium">아낀 처리비용</span>
+<span class="text-lg font-extrabold text-primary mt-1">₩570,000</span>
+<span class="text-[10px] text-gray-500 font-semibold mt-0.5">폐기물 처리비 100% 절감</span>
+</div>
+<div class="bg-gray-50 rounded-xl p-3 flex flex-col">
+<span class="text-[11px] text-gray-500 font-medium">줄인 탄소 배출</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="text-lg font-extrabold text-gray-900">1.5</span>
+<span class="text-xs font-bold text-gray-700">톤</span>
+</div>
+<span class="text-[10px] text-gray-500 font-semibold mt-0.5">소나무 228그루 효과 🌲</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="text-[11px] text-gray-500">창원산단 상위 3% 자원순환 사업장</span>
+<button class="text-xs text-primary font-bold flex items-center hover:underline" id="btn-open-esg-from-home" type="button">
+<span>리포트 보기</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Recent Deal -> Contracts Jump -->
+<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors" id="home-recent-deal-item">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-gray-500">어제 16:20</span>
+<span class="text-[10px] bg-primary/10 text-primary font-bold px-1.5 py-0.2 rounded">인계 완료</span>
+</div>
+<span class="text-xs text-gray-800 font-semibold truncate mt-0.5">표준 파렛트 40장 일괄 인계 (성주철강물류)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-gray-400 text-[18px] shrink-0">receipt_long</span>
+</div>
+</section>
+<!-- ---------------------------------------
+             TAB 2: REGISTER SCREEN (배출 등록)
+             --------------------------------------- -->
+<section class="w-full flex-col px-4 pt-3.5 gap-3.5 flex" id="tab-content-register">
+<!-- Signal Header -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white shrink-0">
+<span class="material-symbols-outlined text-[20px]">recycling</span>
+</div>
+<div>
+<span class="text-sm font-bold text-gray-900">순환 자원 간편 등록</span>
+<p class="text-xs text-gray-500">10초 터치로 AI 거래처 자동 연결</p>
+</div>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[10px] text-primary font-bold">LIVE</span>
+</div>
+</div>
+<!-- Quick Fill Demo Button -->
+<button class="w-full py-3 px-4 rounded-xl bg-secondary-container text-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-98 transition-all shadow-sm" id="btn-quick-fill" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>시연용: 깨끗한 파렛트 40장 자동 입력</span>
+</button>
+<!-- Form Area -->
+<form class="flex flex-col gap-3.5" id="register-form"><!-- 1. 품목 선택 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1.5 font-bold text-gray-900">
+<span class="w-5 h-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">1</span>
+<span class="text-[15px] font-bold">품목 선택</span>
+</div>
+<span class="text-gray-600 text-xs font-semibold" id="selected-item-label">필수 선택</span>
+</div>
+<div class="grid grid-cols-3 gap-2.5" id="item-type-selector">
+<!-- Card 1: 목재 파렛트 -->
+<button class="item-tile p-3.5 rounded-2xl bg-[#eaf8ef] border-2 border-primary flex flex-col items-center text-center shadow-sm relative active:scale-95 transition-all group" data-d="145" data-h="1000" data-label="목재 파렛트" data-price="4000" data-unit="EA" data-val="pallet" data-w="1200" type="button">
+<div class="item-icon-wrap w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center mb-2 shadow-inner transition-colors">
+<!-- Pallet SVG Icon matching reference -->
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M5 8h14M5 8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+<path d="M10 12h4M9 16h6M7 20v2M17 20v2"></path>
+</svg>
+</div>
+<span class="item-title text-[13px] font-bold text-gray-900 leading-tight">목재 파렛트</span>
+<span class="item-sub text-[11px] text-gray-500 mt-0.5">표준·맞춤</span>
+<span class="item-indicator absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+</button>
+<!-- Card 2: 목상자 -->
+<button class="item-tile p-3.5 rounded-2xl bg-white border border-gray-200 flex flex-col items-center text-center shadow-sm relative active:scale-95 transition-all group" data-d="900" data-h="1100" data-label="목상자" data-price="6500" data-unit="EA" data-val="box" data-w="1100" type="button">
+<div class="item-icon-wrap w-12 h-12 rounded-full bg-[#eef3ff] text-[#3366cc] flex items-center justify-center mb-2 transition-colors">
+<!-- Wooden Box SVG Icon matching reference -->
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+<path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path>
+</svg>
+</div>
+<span class="item-title text-[13px] font-bold text-gray-900 leading-tight">목상자</span>
+<span class="item-sub text-[11px] text-gray-500 mt-0.5">수출·포장용</span>
+<span class="item-indicator hidden absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+</button>
+<!-- Card 3: 각재·기타 -->
+<button class="item-tile p-3.5 rounded-2xl bg-white border border-gray-200 flex flex-col items-center text-center shadow-sm relative active:scale-95 transition-all group" data-d="90" data-h="90" data-label="각재·기타" data-price="2000" data-unit="BUNDLE" data-val="lumber" data-w="3600" type="button">
+<div class="item-icon-wrap w-12 h-12 rounded-full bg-[#eef3ff] text-[#3366cc] flex items-center justify-center mb-2 transition-colors">
+<!-- Saw / Lumber SVG Icon matching reference -->
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="m14 4 6 6-11 11-4-1 1-4Z"></path>
+<path d="m9 9 2 2M6 12l2 2M3 15l2 2M15 7l2 2"></path>
+</svg>
+</div>
+<span class="item-title text-[13px] font-bold text-gray-900 leading-tight">각재·기타</span>
+<span class="item-sub text-[11px] text-gray-500 mt-0.5">건축·해체목</span>
+<span class="item-indicator hidden absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+</button>
+</div>
+<!-- 각재·기타 선택 시 표시되는 상세 품목명 입력란 -->
+<div class="hidden flex-col gap-1.5 p-3.5 bg-white rounded-2xl border border-gray-200/90 shadow-sm transition-all duration-300" id="custom-item-detail-wrapper">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-gray-800 flex items-center gap-1.5" for="custom-item-name-input">
+<span class="material-symbols-outlined text-primary text-[17px]">edit_note</span>
+<span>상세 품목명 (직접 입력)</span>
+</label>
+<span class="text-[10px] text-primary font-semibold bg-secondary-container px-2 py-0.5 rounded-full">직접 기재</span>
+</div>
+<div class="relative flex items-center mt-0.5">
+<input class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-green-600 focus:ring-1 focus:ring-green-600 focus:outline-none transition-all" id="custom-item-name-input" placeholder="예: 건축 해체 각재 40×40, 침목, 방부목, 합판 등 구체적인 품목을 적어주세요" type="text">
+</div>
+<p class="text-[11px] text-gray-500 pl-1 leading-tight">* 정확한 규격이나 가공 형태를 작성해주시면 매칭 확률이 높아집니다.</p>
+</div>
+</div>
+<!-- 2. 목재 상태 -->
+<div class="flex flex-col gap-1.5" id="section-wood-grade">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1 font-bold text-gray-900">
+<span class="w-4 h-4 rounded-full bg-primary text-white text-[10px] flex items-center justify-center">2</span>
+<span>목재 상태</span>
+</div>
+<span class="text-primary text-[11px] font-semibold" id="selected-grade-label">깨끗함 선택됨</span>
+</div>
+<div class="flex flex-col gap-2" id="grade-type-selector">
+<button class="grade-card p-3 rounded-xl bg-[#eaf8ef] border-2 border-primary flex items-center justify-between shadow-sm active:scale-98 transition-all text-left relative" data-label="깨끗함 (즉시 재사용 가능)" data-val="clean" type="button">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<div>
+<span class="grade-title text-xs font-bold text-primary block">깨끗함 (즉시 재사용 가능)</span>
+<span class="grade-sub text-[11px] text-gray-600 block mt-0.5">균열 없음 · 물류용 완제품 그대로 출하</span>
+</div>
+</div>
+<span class="grade-badge text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-semibold">최고 매입가</span>
+</button>
+<button class="grade-card p-3 rounded-xl bg-white border border-gray-200 flex items-center justify-between shadow-sm active:scale-98 transition-all text-left relative" data-label="일부 파손 (간단 보수용)" data-val="minor" type="button">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">build</span>
+</div>
+<div>
+<span class="grade-title text-xs font-bold text-gray-800 block">일부 파손 (간단 보수용)</span>
+<span class="grade-sub text-[11px] text-gray-500 block mt-0.5">못 돌출 · 상판 1~2개 파손 / 수리 재순환</span>
+</div>
+</div>
+<span class="grade-badge text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">보수 수거</span>
+</button>
+<button class="grade-card p-3 rounded-xl bg-white border border-gray-200 flex items-center justify-between shadow-sm active:scale-98 transition-all text-left relative" data-label="다량 파손 (파쇄·우드칩용)" data-val="heavy" type="button">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+</div>
+<div>
+<span class="grade-title text-xs font-bold text-gray-800 block">다량 파손 (파쇄·우드칩용)</span>
+<span class="grade-sub text-[11px] text-gray-500 block mt-0.5">프레임 붕괴 / 파쇄 바이오매스 원료</span>
+</div>
+</div>
+<span class="grade-badge text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">파쇄 처리</span>
+</button>
+</div>
+</div>
+<!-- 3. 사이즈(크기) 및 수량 입력 -->
+<div class="flex flex-col gap-1.5" id="section-dimension-spec">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1 font-bold text-gray-900">
+<span class="w-4 h-4 rounded-full bg-primary text-white text-[10px] flex items-center justify-center">3</span>
+<span>사이즈(크기) 및 수량 입력</span>
+</div>
+<span class="text-primary text-[11px] font-semibold">상세 규격 지정</span>
+</div>
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3.5">
+<!-- Dimensions 3 Grid -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-bold text-gray-800">제품 규격 (mm)</span>
+<span class="text-[11px] text-gray-400">가로 × 세로 × 높이/두께</span>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div class="flex flex-col gap-1">
+<label class="text-[10px] text-gray-500 font-medium">가로 (mm)</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-900 focus:bg-white focus:border-primary focus:outline-none" id="dim-width" type="number" value="1200">
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-[10px] text-gray-500 font-medium">세로 (mm)</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-900 focus:bg-white focus:border-primary focus:outline-none" id="dim-length" type="number" value="1000">
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-[10px] text-gray-500 font-medium">높이/두께 (mm)</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-900 focus:bg-white focus:border-primary focus:outline-none" id="dim-height" type="number" value="145">
+</div>
+</div>
+</div>
+</div>
+<!-- Quantity & Unit -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-gray-800">배출 수량</label>
+<span class="text-[11px] text-gray-400">트럭 적재 단위</span>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="flex items-center rounded-xl bg-gray-50 border border-gray-200 px-3">
+<input class="w-full h-11 bg-transparent text-sm font-bold text-primary focus:outline-none" id="spec-qty-input" type="number" value="40">
+<span class="text-xs text-gray-500 font-semibold shrink-0" id="spec-qty-unit-tag">수량</span>
+</div>
+<div class="relative flex items-center">
+<select class="w-full h-11 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 focus:bg-white focus:border-primary focus:outline-none cursor-pointer" id="spec-unit-select">
+<option selected="" value="EA">EA (개)</option>
+<option value="TON">톤 (Ton)</option>
+<option value="PALLET">파렛트 단위</option>
+<option value="BUNDLE">번들 (묶음)</option>
+</select>
+</div>
+</div>
+<!-- Preset Chips -->
+<div class="grid grid-cols-4 gap-1.5 pt-1">
+<button class="preset-qty-btn py-1.5 rounded-lg bg-secondary-container text-[11px] font-bold text-primary active:scale-95 transition-all" data-qty="40" type="button">40 EA</button>
+<button class="preset-qty-btn py-1.5 rounded-lg bg-gray-100 text-[11px] font-semibold text-gray-700 active:scale-95 transition-all" data-qty="80" type="button">80 EA</button>
+<button class="preset-qty-btn py-1.5 rounded-lg bg-gray-100 text-[11px] font-semibold text-gray-700 active:scale-95 transition-all" data-qty="100" type="button">100 EA</button>
+<button class="preset-qty-btn py-1.5 rounded-lg bg-gray-100 text-[11px] font-semibold text-gray-700 active:scale-95 transition-all" data-qty="200" type="button">200 EA</button>
+</div>
+</div>
+<!-- Pickup Deadline -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-gray-800">인수 마감일</label>
+<span class="text-[10px] text-primary font-semibold">희망 회수 일정</span>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-[18px] text-gray-400 absolute left-3 pointer-events-none">event</span>
+<input class="w-full h-11 pl-10 pr-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-800 focus:bg-white focus:border-primary focus:outline-none" id="spec-deadline" type="date" value="2025-04-15">
+</div>
+</div>
+</div>
+</div>
+<!-- 4. 판매 단가 및 보관 장소 -->
+<div class="flex flex-col gap-1.5" id="section-pricing-location">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1 font-bold text-gray-900">
+<span class="w-4 h-4 rounded-full bg-primary text-white text-[10px] flex items-center justify-center">4</span>
+<span>판매 단가 및 보관 장소</span>
+</div>
+<span class="text-primary text-[11px] font-semibold">거래 조건</span>
+</div>
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<!-- Unit Price -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-gray-800">판매 희망 단가</label>
+<label class="flex items-center gap-1.5 text-xs cursor-pointer select-none">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" id="free-sharing-checkbox" type="checkbox">
+<span class="text-gray-600 font-medium text-[11px]">무상 나눔 (처리비 0원)</span>
+</label>
+</div>
+<div class="relative flex items-center" id="price-input-wrapper">
+<span class="material-symbols-outlined text-[18px] text-gray-400 absolute left-3">payments</span>
+<input class="w-full h-11 pl-10 pr-16 rounded-xl bg-gray-50 border border-gray-200 text-sm font-bold text-gray-900 focus:bg-white focus:border-primary focus:outline-none" id="spec-unit-price" type="number" value="4000">
+<span class="absolute right-3 text-xs font-bold text-gray-500" id="price-unit-text">원/EA</span>
+</div>
+<div class="flex justify-between items-center text-[11px] text-gray-500 pt-0.5" id="total-est-price-box">
+<span id="total-est-label">총 예상 공급가액 (40개 기준)</span>
+<span class="font-bold text-primary text-sm" id="total-est-price-val">160,000원</span>
+</div>
+</div>
+<!-- Storage Location -->
+<div class="flex flex-col gap-1 pt-1 border-t border-gray-100">
+<div class="flex items-center justify-between">
+<label class="text-xs font-bold text-gray-800">보관 장소 (상차 위치)</label>
+<span class="text-[10px] text-gray-400">트럭 진입 가능</span>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-[18px] text-primary absolute left-3">location_on</span>
+<input class="w-full h-11 pl-10 pr-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium text-gray-800 focus:bg-white focus:border-primary focus:outline-none" id="spec-storage-location" placeholder="공장 내 보관 장소 입력" type="text" value="창원 성산구 야드 B-3">
+</div>
+<p class="text-[10px] text-gray-500 pl-1">* 5톤 윙바디 및 지게차 즉시 작업 가능한 구역</p>
+</div>
+</div>
+</div>
+<!-- Operational Live Info -->
+<div class="rounded-xl bg-gray-100/80 p-3 flex items-start gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">radar</span>
+</div>
+<div class="flex flex-col text-xs">
+<div class="flex items-center justify-between">
+<span class="font-bold text-gray-900">창원국가산단 반경 5km 실시간 현황</span>
+<span class="text-[10px] text-primary font-bold">즉시 매칭</span>
+</div>
+<p class="text-[11px] text-gray-600 mt-0.5 leading-snug">현재 웅남동·성산동 일대 <strong class="text-primary">3개 재활용 전문사</strong>에서 즉시 매입 대기 중입니다.</p>
+</div>
+</div>
+<!-- CTA Action Buttons: Temp Save & Main Submit -->
+<div class="flex flex-col gap-2 pt-1">
+<div class="grid grid-cols-2 gap-2">
+<button class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all" id="btn-temp-save" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>임시 저장</span>
+</button>
+<button class="py-3 rounded-xl bg-secondary-container hover:bg-primary-fixed text-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all" id="btn-summary-preview" type="button">
+<span class="material-symbols-outlined text-[18px]">preview</span>
+<span>입력 내용 요약 확인하기</span>
+</button>
+</div>
+<button class="w-full h-14 bg-primary hover:bg-primary-container active:scale-98 text-white rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm font-bold transition-all" id="btn-goto-matching" type="submit">
+<span class="material-symbols-outlined text-[20px]">search_insights</span>
+<span id="btn-goto-matching-text">내 주변 추천 거래처 찾기 (3곳 발견)</span>
+</button>
+</div>
+<p class="text-center text-[11px] text-gray-400">수수료 무료 · 전자 인계서(올바로시스템) 자동 연동</p></form>
+</section>
+<!-- ---------------------------------------
+             TAB 3: AI MATCHING SCREEN (AI 매칭)
+             --------------------------------------- -->
+<section class="w-full flex-col px-4 pt-3.5 gap-3.5 hidden" id="tab-content-matching">
+<!-- Matching Status Top Banner -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">explore</span>
+<span class="text-xs font-bold text-primary">창원국가산단 실시간 반경 5km</span>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[10px] text-primary font-bold">LIVE</span>
+</div>
+</div>
+<div>
+<p class="text-sm font-bold text-gray-900">트럭 1대(40장) 즉시 수거 업체 <span class="text-primary font-extrabold">3곳</span></p>
+<p class="text-xs text-gray-500">폐목재 자원순환 안전 직거래 · AI 경로 최적화 매칭 완료</p>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-1.5 pt-1 overflow-x-auto no-scrollbar">
+<button class="filter-pill px-3 py-1 rounded-full bg-primary text-white text-xs font-bold shrink-0" type="button">
+                AI 추천순
+              </button>
+<button class="filter-pill px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium shrink-0" type="button">
+                최고가 매입순
+              </button>
+<button class="filter-pill px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium shrink-0" type="button">
+                최단거리 (5km이내)
+              </button>
+<button class="filter-pill px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium shrink-0" type="button">
+                당일수거 가능
+              </button>
+</div>
+</div>
+<!-- Matching Cards Feed -->
+<div class="flex flex-col gap-3">
+<!-- 1. 성주철강물류(주) -> Contracts Jump -->
+<article class="bg-white rounded-2xl p-4 shadow-sm border border-primary/30 flex flex-col gap-3 relative">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-fixed text-gray-900 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span>추천 1위 · 직거래 최고가 매입</span>
+</span>
+<div class="flex items-center gap-0.5 text-xs">
+<span class="material-symbols-outlined text-[#F59E0B] text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-bold text-gray-900">4.9</span>
+<span class="text-gray-400 text-[10px]">(48)</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden shrink-0 relative">
+<img alt="Pallet Warehouse" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXk40I8f5lg5Lq49JBRK1mUB4l2Mpp1w5sDbbqchwvnyKD1LvwKPLpQifyjX6cafCV7iBrg7Kh6Pv1ZXLZgprUrylyJeFlUOt5kSmGPiFHMcZYhKQU18tuAzG1uSL4mkKnhs_WmB5jagAktXHn_-9NEP78kF7j7x77Gss3xTgbase7EVZ9d8l5T3PbjysDLHV_dX6QfLpVRdx8zTe0j5ylGQ-LhK5o4irMl-HTLnQ">
+<span class="absolute bottom-1 right-1 px-1 rounded bg-black/70 text-white text-[9px] font-bold">A등급</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="text-sm font-bold text-gray-900 truncate">성주철강물류(주)</h3>
+<div class="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">navigation</span>
+<span class="text-primary font-bold">1.2km</span>
+<span>•</span>
+<span class="truncate">차로 5분 · 성주동 공단로</span>
+</div>
+<p class="text-[11px] text-gray-400 mt-0.5 truncate">보유장비: 5톤 윙바디 집게차 · 지게차 보유</p>
+</div>
+</div>
+<div class="rounded-xl bg-secondary-container p-3 flex flex-col">
+<div class="flex items-baseline justify-between">
+<span class="text-xs text-gray-600">예상 정산 입금액</span>
+<div class="flex items-baseline gap-1">
+<span class="text-base font-extrabold text-primary leading-none">실수령 +223,200원</span>
+<span class="text-xs text-primary font-semibold">받기</span>
+</div>
+</div>
+<p class="text-[10px] text-gray-500 text-right mt-0.5">(총 매각 240,000원 · 안전 수수료 7% 반영)</p>
+</div>
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-gray-100 text-[10px] text-primary font-semibold">#상대방 트럭 방문</span>
+<span class="px-2 py-0.5 rounded bg-gray-100 text-[10px] text-gray-600">#합법 순환자원</span>
+<span class="px-2 py-0.5 rounded bg-gray-100 text-[10px] text-gray-600">#안전정산</span>
+</div>
+<!-- Deal Button -> Contracts Screen -->
+<button class="w-full h-12 rounded-xl bg-primary hover:bg-primary-container active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow transition-all" id="btn-deal-seongju" type="button">
+<span>이 업체와 거래하기 (내일 오전 방문)</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</article>
+<!-- 2. 서광종합산업(주) -->
+<article class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[13px] text-primary">eco</span>
+<span>추천 2위 · 수리 및 업사이클링</span>
+</span>
+<div class="flex items-center gap-0.5 text-xs">
+<span class="material-symbols-outlined text-[#F59E0B] text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-bold text-gray-900">4.8</span>
+<span class="text-gray-400 text-[10px]">(35)</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden shrink-0 relative">
+<img alt="Wood repair" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDv7TgRntqj7iQPBRgDcfUli-ksT0IM3xBMfJwN9KGn60sNb1L1TL0wIqxKhXsvbSCSPgGgKNAvNXQeVb5PbTkbH42EqqP6jU9l-0mnMX4tUrdfzRgo37MB6B_1nXFJfAC-ZiKAiKPHF59XquR39L7Yx4d6yBqAJNZUjbdrxatQZOmYaqnPrWiOUOGROsEbOd2-kYDvxLPp9eXxQGul7lgavYTS3D9XiGCw9AO_0y0">
+<span class="absolute bottom-1 right-1 px-1 rounded bg-black/70 text-white text-[9px] font-bold">재생</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="text-sm font-bold text-gray-900 truncate">서광종합산업(주)</h3>
+<div class="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">navigation</span>
+<span class="text-primary font-bold">2.4km</span>
+<span>•</span>
+<span class="truncate">차로 8분 · 팔용동 지산센터</span>
+</div>
+<p class="text-[11px] text-gray-400 mt-0.5 truncate">보유장비: 3.5톤 카고 · 숙련 수리 인력 상주</p>
+</div>
+</div>
+<div class="rounded-xl bg-secondary-container p-3 flex flex-col">
+<div class="flex items-baseline justify-between">
+<span class="text-xs text-gray-600">혼합 적재 제안</span>
+<div class="flex items-baseline gap-1">
+<span class="text-base font-extrabold text-primary leading-none">실수령 +55,800원</span>
+<span class="text-xs text-primary font-semibold">또는 무상 수거</span>
+</div>
+</div>
+<p class="text-[10px] text-gray-500 text-right mt-0.5">(파손 포함 일괄 전량 회수 · 처리비 0원)</p>
+</div>
+<button class="w-full h-11 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm active:scale-98" onclick="handleSelectPartner('서광종합산업(주)', 55800, '내일(목) 오후 2:00 (3.5톤 카고)')" type="button">
+<span>이 업체와 거래하기</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</article>
+<!-- 3. (주)우리산업 -->
+<article class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[10px] font-bold">
+<span class="material-symbols-outlined text-[13px] text-tertiary">bolt</span>
+<span>추천 3위 · 당일 긴급 전량 회수 안전망</span>
+</span>
+<div class="flex items-center gap-0.5 text-xs">
+<span class="material-symbols-outlined text-[#F59E0B] text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-bold text-gray-900">4.7</span>
+<span class="text-gray-400 text-[10px]">(62)</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden shrink-0 relative">
+<img alt="Wood shredder" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6vCwpskSfOLM3XqnNOFdyHd3rgLVaQ3BwVcgI6TEnXKCAhSrL7H9sDTQSP5HonRBc_uB0RKTJXaX0vccUVym6_9s4u3tjPaLDCWcag0VE8bt3lNELCjT30LrET54iTurPqbJcU6Q-TX7WKopPIC-PvQkKRdJzt6noxeGCIVyaqE7kbzYemMrw13iN1W39fnktAisgwAQ-sPdSCXljV6a_-OEaWmbHLqxT6KqJ5so">
+<span class="absolute bottom-1 right-1 px-1 rounded bg-black/70 text-white text-[9px] font-bold">칩가공</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="text-sm font-bold text-gray-900 truncate">(주)우리산업</h3>
+<div class="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">navigation</span>
+<span class="text-primary font-bold">3.1km</span>
+<span>•</span>
+<span class="truncate">차로 10분 · 웅남동 종합물류단지</span>
+</div>
+<p class="text-[11px] text-gray-400 mt-0.5 truncate">보유장비: 11톤 암롤 트럭 즉시 배차 가능</p>
+</div>
+</div>
+<div class="rounded-xl bg-secondary-container p-3 flex flex-col">
+<div class="flex items-baseline justify-between">
+<span class="text-xs text-gray-600">비용 절감 효과</span>
+<span class="text-base font-extrabold text-primary leading-none">기존 소각비 대비 40% 절감</span>
+</div>
+<p class="text-[10px] text-gray-500 text-right mt-0.5">(우드칩 바이오매스 원료 전환 공식 증명원 발급)</p>
+</div>
+<button class="w-full h-11 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm active:scale-98" onclick="handleSelectPartner('(주)우리산업', 0, '오늘 17:30 (11톤 암롤 트럭)')" type="button">
+<span>이 업체와 거래하기</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</article>
+</div>
+</section>
+<!-- ---------------------------------------
+             TAB 4: CONTRACTS & MANIFEST SCREEN (계약·서류)
+             --------------------------------------- -->
+<section class="w-full flex-col px-4 pt-3.5 gap-3.5 hidden" id="tab-content-contracts">
+<!-- Cert Banner -->
+<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+</div>
+<div>
+<span class="text-xs font-bold text-gray-900 block">100% 디지털 자동화 인증</span>
+<span class="text-[10px] text-gray-500 block">종이 없는 스마트 전자 계약 · 증빙</span>
+</div>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-primary text-[10px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span>LIVE</span>
+</div>
+</div>
+<!-- Active Contract Overview Card -->
+<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-primary text-[11px] font-bold flex items-center gap-1" id="contract-badge-schedule"><span class="material-symbols-outlined text-[13px]">local_shipping</span><span>매칭 완료 · 내일(목) 방문 예정</span></span>
+<span class="text-[10px] text-gray-400">주문번호 0521-42</span>
+</div>
+<div class="bg-gray-50 rounded-xl p-3 flex flex-col gap-2">
+<div class="flex items-start justify-between">
+<div>
+<span class="text-[10px] text-gray-500 font-medium">수거 파트너</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="text-sm font-bold text-gray-900" id="contract-partner-name">성주철강물류(주)</span>
+<span class="text-[9px] bg-white border border-gray-200 text-gray-600 px-1 py-0.2 rounded">1.2km 직접배차</span>
+</div>
+</div>
+<div class="w-9 h-9 rounded-lg bg-gray-200 overflow-hidden shrink-0">
+<img alt="Truck" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCL5d_rIwVOas02Q8F10TViiZr6W3wyzbSlOgHByrmrDaPntQXekCzh9JDC8lw4GrTmJkKGqETuX90Mn5XOKC3H7LRgJqqdXZgDxjGmBeVCVkJwY3pQK5RP-gK8p5R3aRahY1WSrS9A2PjUyTJT1KDvnAUAVY9Pwuw5oXH5hJi985wXSr_kVaI4-v4D2I8Iju75j3z-LOyfOTG_DaxJJPK4eGFF_ZYtr5rExhAkyfY">
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-200/60 text-xs">
+<div>
+<span class="text-[10px] text-gray-500">품목 및 규격</span>
+<span class="text-[11px] font-bold text-gray-800 block truncate" id="contract-item-spec">T11형 (1100×1100) 파렛트</span>
+</div>
+<div>
+<span class="text-[10px] text-gray-500">물량 / 상태 등급</span>
+<span class="text-[11px] font-bold text-gray-800 block" id="contract-item-qty">40장 (상태 우수 · A등급)</span>
+</div>
+<div class="col-span-2">
+<span class="text-[10px] text-gray-500">예정 방문 일정</span>
+<div class="flex items-center gap-1 text-[11px] font-bold text-gray-800" id="contract-visit-time"><span class="material-symbols-outlined text-[14px] text-primary">schedule</span><span>내일(목) 오전 10:00 (5톤 윙바디)</span></div>
+</div>
+</div>
+</div>
+<!-- Settlement Amount -->
+<div class="flex items-center justify-between px-1">
+<div>
+<span class="text-[11px] text-gray-500 font-medium">최종 실수령 예정액</span>
+<div class="text-xl font-black text-primary mt-0.5">
+<span id="contract-settle-amount">+223,200</span><span class="text-xs font-bold text-gray-800 ml-0.5">원</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</div>
+</div>
+<!-- Action Buttons: Scroll Receipt & ESG Popup -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition-all" id="btnScrollReceipt" type="button">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+<span>거래명세서 보기</span>
+</button>
+<button class="py-2.5 rounded-xl bg-secondary-container text-primary font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition-all" id="btnToggleEsg" type="button">
+<span class="material-symbols-outlined text-[16px]">eco</span>
+<span>ESG 절감 확인서</span>
+</button>
+</div>
+</div>
+<!-- Digital Receipt (Baemin Slip Style) -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col" id="receiptSection">
+<!-- Perforation Top -->
+<div class="w-full h-3 bg-gray-100 flex justify-between items-center px-1 overflow-hidden select-none">
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full -mt-2"></span>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div class="text-center pb-1">
+<span class="text-[10px] text-primary font-bold tracking-widest block">ZERO WASTE BIZ DIGITIZED</span>
+<h3 class="text-sm font-extrabold text-gray-900 mt-0.5">순환자원 전자 거래명세서</h3>
+<span class="inline-block px-2 py-0.5 bg-gray-100 rounded text-[10px] text-gray-500 mt-1 font-mono">ZW-202505-042</span>
+</div>
+<!-- Parties -->
+<div class="bg-gray-50 rounded-xl p-3 flex justify-between text-xs">
+<div class="w-1/2 pr-2">
+<span class="text-[10px] text-gray-400 block font-medium">공급자(배출기업)</span>
+<span class="font-bold text-gray-900 block mt-0.5" id="receipt-supplier">한국테크(주)</span>
+<span class="text-[10px] text-gray-500 block truncate">창원산단 4단지길 18</span>
+</div>
+<div class="w-1/2 pl-3 border-l border-gray-200">
+<span class="text-[10px] text-gray-400 block font-medium">공급받는자(수거선별)</span>
+<span class="font-bold text-gray-900 block mt-0.5" id="receipt-buyer">성주철강물류(주)</span>
+<span class="text-[10px] text-gray-500 block truncate">창원 성주동 88-2</span>
+</div>
+</div>
+<!-- Price Breakdown -->
+<div class="flex flex-col gap-1.5 text-xs">
+<div class="flex justify-between text-gray-400 text-[10px]">
+<span>품목 / 단가</span>
+<span>공급가액</span>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<span class="font-bold text-gray-900 block" id="receipt-item-title">T11 목재 파렛트</span>
+<span class="text-[10px] text-gray-500 block" id="receipt-item-unit">40 EA × @6,000원</span>
+</div>
+<span class="font-bold text-gray-900" id="receipt-total-sale">240,000원</span>
+</div>
+<div class="w-full h-[1px] bg-gray-200 my-0.5"></div>
+<div class="flex justify-between text-gray-600">
+<span>총 매각 대금</span>
+<span class="font-bold text-gray-900" id="receipt-gross">240,000원</span>
+</div>
+<div class="flex justify-between text-gray-500 text-[11px]">
+<span>플랫폼 안전정산 수수료 (7%)</span>
+<span class="text-tertiary font-semibold" id="receipt-fee">-16,800원</span>
+</div>
+<div class="w-full border-t border-dashed border-gray-300 my-1"></div>
+<div class="bg-secondary-container rounded-xl p-3 flex justify-between items-center">
+<div>
+<span class="text-[10px] text-gray-600 block font-medium">최종 실수령 예정액</span>
+<span class="text-[9px] text-gray-500">수거 완료 즉시 계좌 입금</span>
+</div>
+<span class="text-base font-extrabold text-primary" id="receipt-net">+223,200원</span>
+</div>
+</div>
+<!-- Allbaro Barcode -->
+<div class="flex flex-col items-center justify-center p-3 bg-gray-50 rounded-xl gap-1.5 mt-1">
+<div class="flex items-center gap-1 text-[10px] text-gray-600">
+<span class="material-symbols-outlined text-[14px] text-primary">cloud_done</span>
+<span>환경부 올바로(Allbaro) 실시간 연계 승인</span>
+</div>
+<svg class="w-48 h-9 text-gray-900" fill="currentColor" viewBox="0 0 240 48">
+<rect height="48" width="3" x="0" y="0"></rect><rect height="48" width="2" x="6" y="0"></rect><rect height="48" width="6" x="11" y="0"></rect><rect height="48" width="2" x="20" y="0"></rect><rect height="48" width="4" x="25" y="0"></rect><rect height="48" width="2" x="33" y="0"></rect><rect height="48" width="8" x="38" y="0"></rect><rect height="48" width="3" x="50" y="0"></rect><rect height="48" width="2" x="57" y="0"></rect><rect height="48" width="5" x="62" y="0"></rect><rect height="48" width="3" x="71" y="0"></rect><rect height="48" width="2" x="78" y="0"></rect><rect height="48" width="6" x="83" y="0"></rect><rect height="48" width="3" x="93" y="0"></rect><rect height="48" width="2" x="99" y="0"></rect><rect height="48" width="5" x="105" y="0"></rect><rect height="48" width="3" x="113" y="0"></rect><rect height="48" width="2" x="120" y="0"></rect><rect height="48" width="7" x="125" y="0"></rect><rect height="48" width="3" x="135" y="0"></rect><rect height="48" width="4" x="142" y="0"></rect><rect height="48" width="2" x="149" y="0"></rect><rect height="48" width="6" x="154" y="0"></rect><rect height="48" width="2" x="163" y="0"></rect><rect height="48" width="5" x="169" y="0"></rect><rect height="48" width="3" x="178" y="0"></rect><rect height="48" width="2" x="184" y="0"></rect><rect height="48" width="7" x="190" y="0"></rect><rect height="48" width="3" x="200" y="0"></rect><rect height="48" width="4" x="207" y="0"></rect><rect height="48" width="2" x="215" y="0"></rect><rect height="48" width="5" x="220" y="0"></rect><rect height="48" width="3" x="229" y="0"></rect><rect height="48" width="5" x="235" y="0"></rect>
+</svg>
+<span class="text-[9px] font-mono text-gray-400 tracking-widest">ALLBARO · 2025-CW4-88402-99</span>
+</div>
+</div>
+<!-- Perforation Bottom -->
+<div class="w-full h-3 bg-gray-100 flex justify-between items-center px-1 overflow-hidden select-none">
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+<span class="w-2 h-2 bg-surface rounded-full mt-2"></span>
+</div>
+</div>
+<!-- Document Action Buttons -->
+<div class="grid grid-cols-2 gap-2 pt-1 pb-4">
+<button class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" id="btnDownloadPdf" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>PDF 다운로드</span>
+</button>
+<button class="py-3 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" id="btnShareMobile" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>공유 모바일 전송</span>
+</button>
+</div>
+</section>
+</main>
+<!-- GLOBAL 4-TAB NAVIGATION BAR -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/95 backdrop-blur-md border-t border-gray-200/80 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]" id="global-nav">
+<div class="h-15 max-w-[430px] mx-auto px-3 grid grid-cols-4 items-center">
+<!-- Tab 1: Home -->
+<button class="nav-tab-btn flex flex-col items-center justify-center py-1 text-gray-400 hover:text-primary transition-all" data-tab="home" type="button">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-[11px] mt-0.5">홈</span>
+</button>
+<!-- Tab 2: Register -->
+<button class="nav-tab-btn flex flex-col items-center justify-center py-1 text-primary font-bold transition-all" data-tab="register" type="button" onclick="location.href='index.html'" style="cursor: pointer;">
+<span class="material-symbols-outlined text-[22px]">post_add</span>
+<span class="text-[11px] mt-0.5">배출 등록</span>
+</button>
+<!-- Tab 3: Matching -->
+<button class="nav-tab-btn flex flex-col items-center justify-center py-1 text-gray-400 hover:text-primary transition-all" data-tab="matching" type="button">
+<span class="material-symbols-outlined text-[22px]">local_shipping</span>
+<span class="text-[11px] mt-0.5">AI 매칭</span>
+</button>
+<!-- Tab 4: Contracts -->
+<button class="nav-tab-btn flex flex-col items-center justify-center py-1 text-gray-400 hover:text-primary transition-all" data-tab="contracts" type="button">
+<span class="material-symbols-outlined text-[22px]">description</span>
+<span class="text-[11px] mt-0.5">계약·서류</span>
+</button>
+</div>
+</nav>
+</div>
+</div>
+<!-- JAVASCRIPT: Full Multi-Tab & Multi-Screen Interaction Engine -->
+<script>
+    (function initInteractiveEngine() {
+      // Containers
+      const authContainer = document.getElementById('auth-container');
+      const appContainer = document.getElementById('app-container');
+
+      // Auth Views
+      const viewLogin = document.getElementById('view-login');
+      const viewSignup = document.getElementById('view-signup');
+
+      // 4 Tabs
+      const tabHome = document.getElementById('tab-content-home');
+      const tabRegister = document.getElementById('tab-content-register');
+      const tabMatching = document.getElementById('tab-content-matching');
+      const tabContracts = document.getElementById('tab-content-contracts');
+
+      const tabs = {
+        home: tabHome,
+        register: tabRegister,
+        matching: tabMatching,
+        contracts: tabContracts
+      };
+
+      const navTabButtons = document.querySelectorAll('.nav-tab-btn');
+
+      // Toast System
+      const globalToast = document.getElementById('global-toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+      let toastTimer = null;
+
+      function showToast(msg, icon = 'check_circle', duration = 2200) {
+        if (!globalToast) return;
+        toastMessage.textContent = msg;
+        if (toastIcon) toastIcon.textContent = icon;
+        globalToast.classList.remove('-translate-y-24', 'opacity-0');
+        globalToast.classList.add('translate-y-0', 'opacity-100');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          globalToast.classList.remove('translate-y-0', 'opacity-100');
+          globalToast.classList.add('-translate-y-24', 'opacity-0');
+        }, duration);
+      }
+
+      // Tab Switcher
+      function switchTab(targetKey) {
+        Object.keys(tabs).forEach(k => {
+          const section = tabs[k];
+          if (k === targetKey) {
+            section.classList.remove('hidden');
+            section.classList.add('flex');
+          } else {
+            section.classList.add('hidden');
+            section.classList.remove('flex');
+          }
+        });
+
+        navTabButtons.forEach(btn => {
+          const tab = btn.dataset.tab;
+          if (tab === targetKey) {
+            btn.className = "nav-tab-btn flex flex-col items-center justify-center py-1 text-primary font-bold transition-all";
+          } else {
+            btn.className = "nav-tab-btn flex flex-col items-center justify-center py-1 text-gray-400 hover:text-primary transition-all";
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navTabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      // App Switchers
+      function showApp() {
+        authContainer.classList.add('hidden');
+        appContainer.classList.remove('hidden');
+        setTimeout(() => {
+          appContainer.classList.remove('opacity-0');
+          appContainer.classList.add('opacity-100');
+        }, 20);
+        switchTab('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showLogin() {
+        appContainer.classList.remove('opacity-100');
+        appContainer.classList.add('opacity-0');
+        setTimeout(() => {
+          appContainer.classList.add('hidden');
+          authContainer.classList.remove('hidden');
+          viewSignup.classList.add('hidden');
+          viewSignup.classList.remove('opacity-100');
+          viewSignup.classList.add('opacity-0');
+          viewLogin.classList.remove('hidden');
+          viewLogin.classList.remove('opacity-0');
+          viewLogin.classList.add('opacity-100');
+        }, 200);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Password Toggle
+      const togglePwBtn = document.getElementById('toggle-pw-btn');
+      const bizPw = document.getElementById('biz-pw');
+      const pwIcon = document.getElementById('pw-icon');
+      if (togglePwBtn && bizPw && pwIcon) {
+        togglePwBtn.addEventListener('click', () => {
+          const isPw = bizPw.type === 'password';
+          bizPw.type = isPw ? 'text' : 'password';
+          pwIcon.textContent = isPw ? 'visibility' : 'visibility_off';
+        });
+      }
+
+      // Login Triggers
+      document.getElementById('btn-login-submit')?.addEventListener('click', () => {
+        showToast('한국테크(주) 로그인 성공! 홈 화면으로 이동합니다.');
+        setTimeout(showApp, 350);
+      });
+      document.getElementById('btn-demo-login')?.addEventListener('click', () => {
+        showToast('⚡ 시연용 원클릭 자동 로그인 인증 완료!', 'bolt');
+        setTimeout(showApp, 350);
+      });
+      document.getElementById('btn-kakao-login')?.addEventListener('click', () => {
+        showToast('카카오 비즈니스 계정 인증 완료!');
+        setTimeout(showApp, 350);
+      });
+      document.getElementById('btn-pass-login')?.addEventListener('click', () => {
+        showToast('PASS 기업 본인인증 완료!');
+        setTimeout(showApp, 350);
+      });
+      document.getElementById('btn-logout')?.addEventListener('click', () => {
+        showToast('로그아웃 되었습니다.', 'logout', 1500);
+        setTimeout(showLogin, 300);
+      });
+
+      // Login -> Signup Switch
+      const navToSignupBtn = document.getElementById('nav-to-signup-btn');
+      const signupBackBtn = document.getElementById('signup-back-btn');
+      navToSignupBtn?.addEventListener('click', () => {
+        viewLogin.classList.remove('opacity-100');
+        viewLogin.classList.add('opacity-0');
+        setTimeout(() => {
+          viewLogin.classList.add('hidden');
+          viewSignup.classList.remove('hidden');
+          setTimeout(() => {
+            viewSignup.classList.remove('opacity-0');
+            viewSignup.classList.add('opacity-100');
+          }, 20);
+        }, 200);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      signupBackBtn?.addEventListener('click', () => {
+        viewSignup.classList.remove('opacity-100');
+        viewSignup.classList.add('opacity-0');
+        setTimeout(() => {
+          viewSignup.classList.add('hidden');
+          viewLogin.classList.remove('hidden');
+          setTimeout(() => {
+            viewLogin.classList.remove('opacity-0');
+            viewLogin.classList.add('opacity-100');
+          }, 20);
+        }, 200);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Signup 2-Way type switch
+      const btnTypeGenerator = document.getElementById('btn-type-generator');
+      const btnTypeRecycler = document.getElementById('btn-type-recycler');
+      const badgeGen = document.getElementById('badge-generator-check');
+      const badgeRec = document.getElementById('badge-recycler-check');
+      const selTypeBadge = document.getElementById('selected-type-badge');
+      const typeGuideBox = document.getElementById('type-guide-box');
+
+      btnTypeGenerator?.addEventListener('click', () => {
+        btnTypeGenerator.className = "p-3.5 rounded-xl border-2 border-primary bg-primary/5 flex flex-col text-left transition-all relative";
+        badgeGen.classList.remove('hidden');
+        btnTypeRecycler.className = "p-3.5 rounded-xl border-2 border-transparent bg-gray-50 flex flex-col text-left transition-all relative";
+        badgeRec.classList.add('hidden');
+        selTypeBadge.textContent = '배출기업 선택됨';
+        typeGuideBox.innerHTML = '<span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">info</span><span class="text-[11px] leading-snug"><strong class="text-primary">[공급기업 혜택]</strong> 5톤 집하 트럭 15분 내 무상 방문, 올바로 전자인계서 자동 발송</span>';
+      });
+
+      btnTypeRecycler?.addEventListener('click', () => {
+        btnTypeRecycler.className = "p-3.5 rounded-xl border-2 border-primary bg-primary/5 flex flex-col text-left transition-all relative";
+        badgeRec.classList.remove('hidden');
+        btnTypeGenerator.className = "p-3.5 rounded-xl border-2 border-transparent bg-gray-50 flex flex-col text-left transition-all relative";
+        badgeGen.classList.add('hidden');
+        selTypeBadge.textContent = '수요·수거기업 선택됨';
+        typeGuideBox.innerHTML = '<span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">info</span><span class="text-[11px] leading-snug"><strong class="text-primary">[수요기업 우대]</strong> 창원산단 반경 15km 내 배출 실시간 푸시, 규격 파렛트 우선 선점권 부여</span>';
+      });
+
+      // OCR Modal
+      const ocrModal = document.getElementById('ocr-modal');
+      document.getElementById('btn-camera-ocr')?.addEventListener('click', () => {
+        showToast('📷 사업자등록증 OCR 스캔 중...', 'photo_camera', 900);
+        setTimeout(() => {
+          ocrModal.classList.remove('hidden');
+          ocrModal.classList.add('flex');
+        }, 600);
+      });
+      function closeOcr() {
+        ocrModal.classList.remove('flex');
+        ocrModal.classList.add('hidden');
+      }
+      document.getElementById('btn-close-ocr-modal')?.addEventListener('click', closeOcr);
+      document.getElementById('btn-ocr-retake')?.addEventListener('click', () => {
+        closeOcr();
+        showToast('카메라를 다시 구동합니다.', 'photo_camera');
+      });
+      document.getElementById('btn-ocr-confirm-complete')?.addEventListener('click', () => {
+        closeOcr();
+        const homeName = document.getElementById('home-factory-name');
+        if (homeName) homeName.textContent = '창원정밀기계(주) 야적장 현황';
+        showToast('🎉 기업 인증 성공! 환영합니다.', 'verified');
+        setTimeout(showApp, 350);
+      });
+
+      // Manual signup accordion
+      const btnToggleManual = document.getElementById('btn-toggle-manual-form');
+      const manualWrapper = document.getElementById('manual-form-wrapper');
+      const manualChevron = document.getElementById('manual-chevron');
+      btnToggleManual?.addEventListener('click', () => {
+        const isHidden = manualWrapper.classList.contains('hidden');
+        if (isHidden) {
+          manualWrapper.classList.remove('hidden');
+          manualWrapper.classList.add('flex');
+          manualChevron.classList.add('rotate-180');
+        } else {
+          manualWrapper.classList.remove('flex');
+          manualWrapper.classList.add('hidden');
+          manualChevron.classList.remove('rotate-180');
+        }
+      });
+      document.getElementById('btn-manual-submit')?.addEventListener('click', () => {
+        const nameVal = document.getElementById('manual-corp-name')?.value.trim() || '한국테크(주)';
+        const homeName = document.getElementById('home-factory-name');
+        if (homeName) homeName.textContent = `${nameVal} 야적장 현황`;
+        showToast('가입 신청 완료! 홈으로 이동합니다.');
+        setTimeout(showApp, 350);
+      });
+
+      // ------------------------------------------------
+      // FLOW 1: HOME -> REGISTER SCREEN
+      // ------------------------------------------------
+      document.getElementById('home-to-register-btn')?.addEventListener('click', () => {
+        switchTab('register');
+        showToast('📝 폐목재 간편 등록 화면으로 이동했습니다.');
+      });
+      document.getElementById('home-recent-deal-item')?.addEventListener('click', () => {
+        switchTab('contracts');
+        showToast('📄 성주철강물류 전자 거래명세서 화면으로 이동합니다.');
+      });
+
+      // ------------------------------------------------
+      // FLOW 2: REGISTER DYNAMIC LOGIC & MICRO-INTERACTIONS
+      // ------------------------------------------------
+      const dimWidth = document.getElementById('dim-width');
+      const dimLength = document.getElementById('dim-length');
+      const dimHeight = document.getElementById('dim-height');
+      const specQty = document.getElementById('spec-qty-input');
+      const specUnitSelect = document.getElementById('spec-unit-select');
+      const specUnitPrice = document.getElementById('spec-unit-price');
+      const priceUnitText = document.getElementById('price-unit-text');
+      const freeCheckbox = document.getElementById('free-sharing-checkbox');
+      const totalEstBox = document.getElementById('total-est-price-box');
+      const totalEstVal = document.getElementById('total-est-price-val');
+      const totalEstLabel = document.getElementById('total-est-label');
+      const selectedItemLabel = document.getElementById('selected-item-label');
+      const selectedGradeLabel = document.getElementById('selected-grade-label');
+      const specQtyUnitTag = document.getElementById('spec-qty-unit-tag');
+      const customItemDetailWrapper = document.getElementById('custom-item-detail-wrapper');
+      const customItemNameInput = document.getElementById('custom-item-name-input');
+
+      function calculateTotal() {
+        const q = parseInt(specQty.value, 10) || 0;
+        const u = specUnitSelect.value;
+        const unitName = (u === 'EA') ? '개' : (u === 'TON' ? '톤' : (u === 'BUNDLE' ? '번들' : '파렛트'));
+        if (specQtyUnitTag) specQtyUnitTag.textContent = unitName;
+        if (priceUnitText) priceUnitText.textContent = `원/${u}`;
+
+        if (freeCheckbox && freeCheckbox.checked) {
+          totalEstLabel.textContent = `총 공급가액 (${q}${unitName} 기준)`;
+          totalEstVal.textContent = '0원 (무상 나눔)';
+          return;
+        }
+
+        const p = parseInt(specUnitPrice.value, 10) || 0;
+        const total = q * p;
+        totalEstLabel.textContent = `총 예상 공급가액 (${q}${unitName} 기준)`;
+        totalEstVal.textContent = `${total.toLocaleString()}원`;
+      }
+
+      specQty?.addEventListener('input', calculateTotal);
+      specUnitPrice?.addEventListener('input', calculateTotal);
+      specUnitSelect?.addEventListener('change', calculateTotal);
+
+      freeCheckbox?.addEventListener('change', () => {
+        if (freeCheckbox.checked) {
+          specUnitPrice.value = 0;
+          specUnitPrice.disabled = true;
+          specUnitPrice.classList.add('opacity-50', 'bg-gray-100');
+        } else {
+          specUnitPrice.disabled = false;
+          specUnitPrice.classList.remove('opacity-50', 'bg-gray-100');
+          if (parseInt(specUnitPrice.value, 10) === 0) specUnitPrice.value = 4000;
+        }
+        calculateTotal();
+      });
+
+      // 1. Item Selection Toggle & Dynamic Spec Update (Keeping Icons intact!)
+      const itemTiles = document.querySelectorAll('.item-tile');
+      itemTiles.forEach(tile => {
+        tile.addEventListener('click', () => {
+          // Reset all tiles style without destroying child SVGs or contents
+          itemTiles.forEach(t => {
+            t.classList.remove('bg-[#eaf8ef]', 'border-2', 'border-primary');
+            t.classList.add('bg-white', 'border', 'border-gray-200');
+
+            const iconWrap = t.querySelector('.item-icon-wrap');
+            if (iconWrap) {
+              iconWrap.classList.remove('bg-primary', 'text-white', 'shadow-inner');
+              iconWrap.classList.add('bg-[#eef3ff]', 'text-[#3366cc]');
+            }
+
+            const title = t.querySelector('.item-title');
+            if (title) {
+              title.classList.remove('text-primary');
+              title.classList.add('text-gray-900');
+            }
+
+            const sub = t.querySelector('.item-sub');
+            if (sub) {
+              sub.classList.remove('text-primary/80');
+              sub.classList.add('text-gray-500');
+            }
+
+            const ind = t.querySelector('.item-indicator');
+            if (ind) ind.classList.add('hidden');
+          });
+
+          // Activate clicked item
+          tile.classList.remove('bg-white', 'border-gray-200');
+          tile.classList.add('bg-[#eaf8ef]', 'border-2', 'border-primary');
+
+          const activeIconWrap = tile.querySelector('.item-icon-wrap');
+          if (activeIconWrap) {
+            activeIconWrap.classList.remove('bg-[#eef3ff]', 'text-[#3366cc]');
+            activeIconWrap.classList.add('bg-primary', 'text-white', 'shadow-inner');
+          }
+
+          const activeTitle = tile.querySelector('.item-title');
+          if (activeTitle) {
+            activeTitle.classList.remove('text-gray-900');
+            activeTitle.classList.add('text-primary');
+          }
+
+          const activeSub = tile.querySelector('.item-sub');
+          if (activeSub) {
+            activeSub.classList.remove('text-gray-500');
+            activeSub.classList.add('text-primary/80');
+          }
+
+          const activeInd = tile.querySelector('.item-indicator');
+          if (activeInd) activeInd.classList.remove('hidden');
+
+          // Dynamic Values
+          const val = tile.dataset.val;
+          const w = tile.dataset.w;
+          const h = tile.dataset.h;
+          const d = tile.dataset.d;
+          const price = tile.dataset.price;
+          const unit = tile.dataset.unit || 'EA';
+          const label = tile.dataset.label || '목재 파렛트';
+
+          // Toggle 상세 품목명 입력란 (각재·기타 선택 시 표시, 그 외 숨김)
+          if (customItemDetailWrapper) {
+            if (val === 'lumber') {
+              customItemDetailWrapper.style.display = 'block';
+              customItemDetailWrapper.classList.remove('hidden');
+              customItemDetailWrapper.classList.add('flex');
+              if (customItemNameInput) {
+                setTimeout(() => customItemNameInput.focus(), 100);
+              }
+            } else {
+              customItemDetailWrapper.style.display = 'none';
+              customItemDetailWrapper.classList.add('hidden');
+              customItemDetailWrapper.classList.remove('flex');
+            }
+          }
+
+          if (dimWidth && w) dimWidth.value = w;
+          if (dimLength && h) dimLength.value = h;
+          if (dimHeight && d) dimHeight.value = d;
+          if (selectedItemLabel) selectedItemLabel.textContent = `${label} 선택됨`;
+          if (specUnitSelect && unit) specUnitSelect.value = unit;
+          if (!freeCheckbox?.checked && specUnitPrice && price) {
+            specUnitPrice.value = price;
+          }
+          calculateTotal();
+          showToast(`📦 [${label}] 규격 (${w}×${h}×${d}mm) 자동 입력`);
+        });
+      });
+
+      // 2. Grade Selection Toggle (Radio behavior)
+      const gradeCards = document.querySelectorAll('.grade-card');
+      gradeCards.forEach(card => {
+        card.addEventListener('click', () => {
+          gradeCards.forEach(c => {
+            c.classList.remove('bg-[#eaf8ef]', 'border-2', 'border-primary');
+            c.classList.add('bg-white', 'border', 'border-gray-200');
+
+            const circle = c.querySelector('div > div');
+            if (circle) {
+              circle.classList.remove('bg-primary', 'text-white');
+              circle.classList.add('bg-gray-100', 'text-gray-600');
+            }
+            const title = c.querySelector('.grade-title');
+            if (title) {
+              title.classList.remove('text-primary');
+              title.classList.add('text-gray-800');
+            }
+            const sub = c.querySelector('.grade-sub');
+            if (sub) {
+              sub.classList.remove('text-gray-600');
+              sub.classList.add('text-gray-500');
+            }
+            const badge = c.querySelector('.grade-badge');
+            if (badge) {
+              badge.classList.remove('bg-primary', 'text-white');
+              badge.classList.add('bg-gray-100', 'text-gray-600');
+            }
+          });
+
+          // Activate clicked card
+          card.classList.remove('bg-white', 'border-gray-200');
+          card.classList.add('bg-[#eaf8ef]', 'border-2', 'border-primary');
+
+          const activeCircle = card.querySelector('div > div');
+          if (activeCircle) {
+            activeCircle.classList.remove('bg-gray-100', 'text-gray-600');
+            activeCircle.classList.add('bg-primary', 'text-white');
+          }
+          const activeTitle = card.querySelector('.grade-title');
+          if (activeTitle) {
+            activeTitle.classList.remove('text-gray-800');
+            activeTitle.classList.add('text-primary');
+          }
+          const activeSub = card.querySelector('.grade-sub');
+          if (activeSub) {
+            activeSub.classList.remove('text-gray-500');
+            activeSub.classList.add('text-gray-600');
+          }
+          const activeBadge = card.querySelector('.grade-badge');
+          if (activeBadge) {
+            activeBadge.classList.remove('bg-gray-100', 'text-gray-600');
+            activeBadge.classList.add('bg-primary', 'text-white');
+          }
+
+          const val = card.dataset.val;
+          const gradeLabel = card.dataset.label || '상태 선택';
+          if (selectedGradeLabel) {
+            selectedGradeLabel.textContent = `${val === 'clean' ? '깨끗함' : (val === 'minor' ? '일부 파손' : '다량 파손')} 선택됨`;
+          }
+          showToast(`🪵 상태 선택: ${gradeLabel}`);
+        });
+      });
+
+      // Preset Qty Buttons
+      const presetQtyBtns = document.querySelectorAll('.preset-qty-btn');
+      presetQtyBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetQtyBtns.forEach(b => {
+            b.className = "preset-qty-btn py-1.5 rounded-lg bg-gray-100 text-[11px] font-semibold text-gray-700 active:scale-95 transition-all";
+          });
+          btn.className = "preset-qty-btn py-1.5 rounded-lg bg-secondary-container text-[11px] font-bold text-primary active:scale-95 transition-all";
+          const qVal = btn.dataset.qty;
+          if (specQty && qVal) {
+            specQty.value = qVal;
+            calculateTotal();
+          }
+        });
+      });
+
+      // Quick fill demo button
+      document.getElementById('btn-quick-fill')?.addEventListener('click', () => {
+        if (itemTiles[0]) itemTiles[0].click();
+        if (gradeCards[0]) gradeCards[0].click();
+        if (specQty) specQty.value = 40;
+        if (presetQtyBtns[0]) presetQtyBtns[0].click();
+        calculateTotal();
+        showToast('⚡ [시연] 깨끗한 파렛트 40장이 자동 설정되었습니다.', 'bolt');
+      });
+
+      // Action: Temp Save
+      document.getElementById('btn-temp-save')?.addEventListener('click', () => {
+        showToast('💾 작성 중인 배출 등록 정보가 안전하게 임시 저장되었습니다.', 'save');
+      });
+
+      // Action: Summary Preview -> Navigate to Matching Tab
+      document.getElementById('btn-summary-preview')?.addEventListener('click', () => {
+        const item = selectedItemLabel?.textContent || '목재 파렛트';
+        const q = specQty?.value || '40';
+        const unit = specUnitSelect?.value || 'EA';
+        const w = dimWidth?.value || '1200';
+        const l = dimLength?.value || '1000';
+        const h = dimHeight?.value || '145';
+        showToast(`📋 요약: [${item}] ${q}${unit} (${w}×${l}×${h}mm) -> AI 매칭 결과로 이동합니다!`);
+        setTimeout(() => {
+          switchTab('matching');
+        }, 350);
+      });
+
+      // Register Form Submit -> Switch to AI Matching Tab
+      const regForm = document.getElementById('register-form');
+      const regBtnText = document.getElementById('btn-goto-matching-text');
+      regForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (regBtnText) regBtnText.textContent = '창원산단 AI 최적 경로 매칭 중...';
+        setTimeout(() => {
+          if (regBtnText) regBtnText.textContent = '내 주변 추천 거래처 찾기 (3곳 발견)';
+          switchTab('matching');
+          showToast('🎯 창원국가산단 최적 수거업체 3곳을 매칭했습니다!');
+        }, 300);
+      });
+
+      // ------------------------------------------------
+      // FLOW 3: AI MATCHING -> CONTRACTS & RECEIPTS
+      // ------------------------------------------------
+      window.handleSelectPartner = function(name, amount, schedule) {
+        document.getElementById('contract-partner-name').textContent = name;
+        document.getElementById('receipt-buyer').textContent = name;
+        document.getElementById('contract-badge-schedule').innerHTML = `<span class="material-symbols-outlined text-[13px]">local_shipping</span><span>매칭 완료 · ${schedule.split(' ')[0]} 방문 예정</span>`;
+        document.getElementById('contract-visit-time').innerHTML = `<span class="material-symbols-outlined text-[14px] text-primary">schedule</span><span>${schedule}</span>`;
+
+        const amountStr = (amount > 0) ? `+${amount.toLocaleString()}` : '0 (무상 수거)';
+        document.getElementById('contract-settle-amount').textContent = amountStr;
+        document.getElementById('receipt-net').textContent = `${amountStr}원`;
+
+        if (amount === 55800) {
+          document.getElementById('receipt-gross').textContent = '60,000원';
+          document.getElementById('receipt-total-sale').textContent = '60,000원';
+          document.getElementById('receipt-fee').textContent = '-4,200원';
+        } else if (amount === 0) {
+          document.getElementById('receipt-gross').textContent = '0원';
+          document.getElementById('receipt-total-sale').textContent = '0원';
+          document.getElementById('receipt-fee').textContent = '0원';
+        } else {
+          document.getElementById('receipt-gross').textContent = '240,000원';
+          document.getElementById('receipt-total-sale').textContent = '240,000원';
+          document.getElementById('receipt-fee').textContent = '-16,800원';
+        }
+
+        switchTab('contracts');
+        showToast(`🤝 ${name}와(과) 즉시 계약 및 전자 거래명세서가 체결되었습니다!`);
+      };
+
+      document.getElementById('btn-deal-seongju')?.addEventListener('click', () => {
+        handleSelectPartner('성주철강물류(주)', 223200, '내일(목) 오전 10:00 (5톤 윙바디)');
+      });
+
+      // ------------------------------------------------
+      // FLOW 4: CONTRACTS ACTIONS & ESG POPUP
+      // ------------------------------------------------
+      const esgModal = document.getElementById('esg-modal');
+      function openEsgModal() {
+        esgModal.classList.remove('hidden');
+        esgModal.classList.add('flex');
+      }
+      function closeEsgModal() {
+        esgModal.classList.remove('flex');
+        esgModal.classList.add('hidden');
+      }
+      document.getElementById('btnToggleEsg')?.addEventListener('click', openEsgModal);
+      document.getElementById('btn-open-esg-from-home')?.addEventListener('click', openEsgModal);
+      document.getElementById('btn-close-esg-modal')?.addEventListener('click', closeEsgModal);
+      document.getElementById('btn-esg-cert-download')?.addEventListener('click', () => {
+        closeEsgModal();
+        showToast('📥 ESG 감축 인증서 PDF가 다운로드되었습니다.');
+      });
+
+      document.getElementById('btnScrollReceipt')?.addEventListener('click', () => {
+        const rc = document.getElementById('receiptSection');
+        if (rc) rc.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btnDownloadPdf')?.addEventListener('click', () => {
+        showToast('📥 전자 거래명세서 PDF 다운로드 완료!');
+      });
+      document.getElementById('btnShareMobile')?.addEventListener('click', () => {
+        showToast('📲 카카오 알림톡 및 모바일 전송 완료!');
+      });
+
+      // Header links
+      document.getElementById('brand-header-logo')?.addEventListener('click', () => switchTab('home'));
+      document.getElementById('btn-header-alarm')?.addEventListener('click', () => showToast('🔔 성주철강물류 5톤 트럭이 내일 오전 10시에 방문 예정입니다.'));
+      document.getElementById('btn-header-profile')?.addEventListener('click', () => showToast('한국테크(주) 배출기업 담당자 정보'));
+
+      // Initial calculation
+      calculateTotal();
+    })();
+  </script>
+</body></html>
